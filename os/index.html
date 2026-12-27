@@ -68,7 +68,7 @@ th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.1e
 <div class="who"><b>Afran</b><span>CEO · Full access</span><button onclick="firebase.auth().signOut()" style="margin-top:12px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">Logout</button></div>
 </aside>
 <main>
-<div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span><button id="installBtn" hidden style="background:#7c5cff;color:#fff;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;margin-right:10px">Install App</button><span class="pill">PHASE 3 · FIREBASE CONNECTED</span></span></div>
+<div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span><button id="bellBtn" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:9px 16px;font:inherit;cursor:pointer;margin-right:10px">Notifications <b id="bellCount" style="color:var(--acc)">0</b></button><button id="installBtn" hidden style="background:#7c5cff;color:#fff;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;margin-right:10px">Install App</button><span class="pill">PHASE 3 · FIREBASE CONNECTED</span></span></div>
 <div id="view"></div>
 </main>
 <div class="mnav" id="mnav"></div>
@@ -274,6 +274,36 @@ show=function(name){__show2(name);
   if(name==='Payroll'&&window.renderPayrollFinance)renderPayrollFinance(firebase.database(),'Payroll');
   if(name==='Finance'&&window.renderPayrollFinance)renderPayrollFinance(firebase.database(),'Finance');
 };
+</script>
+
+<div id="notifPanel" hidden style="position:fixed;top:76px;right:18px;z-index:40;background:#0e0e14;border:1px solid #1e1e28;border-radius:16px;padding:20px;width:min(360px,90vw);max-height:60vh;overflow:auto">
+<h3 style="margin-bottom:12px">Notifications</h3><div id="notifList" style="color:#9a9aa8;font-size:14px">Loading...</div></div>
+<script>
+// Notifications from live activity
+document.getElementById('bellBtn').onclick=()=>{
+  const panel=document.getElementById('notifPanel'); panel.hidden=!panel.hidden;
+  const items=(window.__live?.activity||[]).slice(0,15);
+  document.getElementById('notifList').innerHTML=items.length?items.map(x=>`<div style="padding:9px 0;border-bottom:1px solid #1e1e28"><div style="color:#f4f4f6">${esc(x.text)}</div><small>${new Date(x.at).toLocaleString()}</small></div>`).join(''):'No notifications yet';
+  localStorage.setItem('novaSeen',Date.now()); document.getElementById('bellCount').textContent='0';
+};
+setInterval(()=>{
+  const seen=+localStorage.getItem('novaSeen')||0;
+  const n=(window.__live?.activity||[]).filter(x=>x.at>seen).length;
+  document.getElementById('bellCount').textContent=n;
+},3000);
+// Agent live token balance from payroll ledger
+firebase.auth().onAuthStateChanged(u=>{
+  if(!u)return;
+  firebase.database().ref('novaos/payroll').on('value',snap=>{
+    const v=snap.val()||{}; const bal={};
+    Object.values(v).forEach(e=>{const a=(e.agent||'').toUpperCase();const amt=+e.amount||+e.tokens||0;bal[a]=(bal[a]||0)+(e.type==='deduction'?-Math.abs(amt):amt);});
+    window.__balances=bal;
+    document.querySelectorAll('table tr').forEach(tr=>{
+      const name=tr.querySelector('td b')?.textContent; if(!name||bal[name]===undefined)return;
+      const cell=tr.cells[4]; if(cell)cell.innerHTML='<b>'+(100+bal[name])+'</b> <small style="color:var(--acc)">live</small>';
+    });
+  });
+});
 </script>
 </body>
 </html>
