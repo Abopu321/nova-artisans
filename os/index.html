@@ -198,5 +198,71 @@ window.addItem=(e,node,fields)=>{
   return false;
 };
 </script>
+
+<script>
+window.__live={projects:[],tasks:[],clients:[],activity:[]};
+let __cur='Overview';
+const __origShow=show;
+show=function(name){__cur=name;__origShow(name);};
+function esc(x){return String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+firebase.auth().onAuthStateChanged(u=>{
+  if(!u)return;
+  const db=firebase.database().ref('novaos');
+  ['projects','tasks','clients','activity'].forEach(node=>{
+    db.child(node).on('value',snap=>{
+      const v=snap.val()||{};
+      window.__live[node]=Object.entries(v).map(([id,x])=>({id,...x})).sort((a,b)=>(b.at||0)-(a.at||0));
+      renderLive();
+    });
+  });
+});
+function renderLive(){
+  const L=window.__live;
+  // Overview + Logs: live activity
+  document.querySelectorAll('.card h3').forEach(h=>{
+    if(h.textContent==='Recent activity'||h.textContent==='Activity log'){
+      const card=h.parentElement;
+      card.querySelectorAll('.log').forEach(e=>e.remove());
+      const items=L.activity.slice(0,12);
+      card.insertAdjacentHTML('beforeend',items.length?items.map(x=>`<div class="log"><time>${new Date(x.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</time><div>${esc(x.text)}</div></div>`).join(''):'<div class="log"><div>No live activity yet</div></div>');
+    }
+  });
+  // Projects table: append live rows
+  if(__cur==='Projects'&&L.projects.length){
+    const tb=document.querySelector('table'); if(tb&&!tb.dataset.live){
+      tb.dataset.live=1;
+      L.projects.forEach(x=>tb.insertAdjacentHTML('beforeend',`<tr><td><b>${esc(x.name)}</b></td><td style="color:var(--mut)">${esc(x.type||'')}</td><td><span class="badge b">Live DB</span></td><td><div class="bar"><i style="width:5%"></i></div></td><td>${esc(x.owner||'')}</td></tr>`));
+    }
+  }
+  // Tasks kanban: append live tasks
+  if(__cur==='Tasks'&&L.tasks.length){
+    document.querySelectorAll('.col').forEach(col=>{
+      const title=col.querySelector('h4').textContent.split(' ·')[0];
+      L.tasks.filter(t=>(t.col||'Backlog')===title).forEach(t=>{
+        if(!col.querySelector(`[data-id="${t.id}"]`))
+          col.insertAdjacentHTML('beforeend',`<div class="task" data-id="${t.id}">${esc(t.title)}<span>${esc(t.owner||'')} · live</span></div>`);
+      });
+    });
+  }
+  // Clients list
+  if(__cur==='Clients'&&L.clients.length){
+    const card=document.querySelector('.card');
+    if(card)L.clients.forEach(c=>{
+      if(!card.querySelector(`[data-id="${c.id}"]`))
+        card.insertAdjacentHTML('beforeend',`<div class="row" data-id="${c.id}"><div>${esc(c.name)}<div style="color:var(--mut);font-size:12.5px">${esc(c.contact||'')}</div></div><span class="badge b">Live DB</span></div>`);
+    });
+  }
+  // Agents: live current task from tasks owner
+  if(__cur==='Agents'){
+    document.querySelectorAll('table tr').forEach(tr=>{
+      const name=tr.querySelector('td b')?.textContent; if(!name)return;
+      const mine=L.tasks.filter(t=>(t.owner||'').toUpperCase().includes(name)&&t.col!=='Done');
+      const cell=tr.cells[1];
+      if(cell&&mine.length&&!cell.dataset.live){cell.dataset.live=1;cell.insertAdjacentHTML('beforeend',`<div style="color:var(--acc);font-size:12.5px;margin-top:4px">Now: ${esc(mine[0].title)}</div>`);}
+    });
+  }
+}
+setInterval(renderLive,4000);
+</script>
 </body>
 </html>
