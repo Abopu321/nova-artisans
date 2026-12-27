@@ -65,7 +65,7 @@ th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.1e
 <aside>
 <div class="logo">NOVA<span>.</span><small>OS · AGENCY PLATFORM</small></div>
 <nav id="nav"></nav>
-<div class="who"><b>Afran</b><span>CEO · Full access</span></div>
+<div class="who"><b>Afran</b><span>CEO · Full access</span><button onclick="firebase.auth().signOut()" style="margin-top:12px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">Logout</button></div>
 </aside>
 <main>
 <div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span><button id="installBtn" hidden style="background:#7c5cff;color:#fff;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;margin-right:10px">Install App</button><span class="pill">PHASE 3 · FIREBASE CONNECTED</span></span></div>
@@ -80,7 +80,7 @@ const agents=[
 ["CRAFT","Features","Automation",100,"Ready"],["SENTINEL","QA Lead","Quality",100,"Reviewing"],
 ["AUDITOR","Code Reviewer","Quality",100,"Reviewing"],["DEPLOY","DevOps","Hosting",100,"Ready"]];
 const projects=[
-["NOVA OS","Internal · Web Platform","Phase 2",35,"PIXEL + BACKEND"],
+["NOVA OS","Internal · Web Platform","Phase 3",55,"PIXEL + BACKEND"],
 ["AUSC Alumni","Client · Community Platform","Live",100,"PIXEL"],
 ["FantasyIssekai","Internal · Game Plugin","Live",92,"FORGE"],
 ["MAYA AI","Internal · AI Assistant","Live",85,"MAYA OPS"],
@@ -109,11 +109,11 @@ Clients:["Clients","Client management & portal",()=>`<form class="form" onsubmit
 <div class="row"><div>AUSC Alumni</div><span class="badge g">Active</span></div>
 <div class="row"><div>Internal — NOVA</div><span class="badge p">Internal</span></div>
 <div class="row"><span>Client portal activates with Firebase login (Phase 3)</span></div></div>`],
-Payroll:["Payroll","Token ledger",()=>`<div class="card"><h3>Ledger</h3>${ledger.map(l=>`<div class="row"><div>${l[1]}<div style="color:var(--mut);font-size:12.5px">${l[0]} · ${l[2]}</div></div><b>${l[3]}</b></div>`).join("")}</div>
+Payroll:["Payroll","Token ledger",()=>`<div id="payrollLive"></div><div class="card"><h3>Ledger</h3>${ledger.map(l=>`<div class="row"><div>${l[1]}<div style="color:var(--mut);font-size:12.5px">${l[0]} · ${l[2]}</div></div><b>${l[3]}</b></div>`).join("")}</div>
 <div class="card"><h3>Policy</h3><div class="row"><span>Small fix / Medium / Large / Milestone</span><b>100 / 300 / 700 / 1500</b></div>
 <div class="row"><span>Bug · Rework · Security</span><b>−20% · −40% · −50%</b></div>
 <div class="row"><span>Reviewer bonus · Deploy</span><b>+30 · +100</b></div></div>`],
-Finance:["Finance","Revenue & expenses",()=>`<div class="kpis">
+Finance:["Finance","Revenue & expenses",()=>`<div id="financeLive"></div><div class="kpis">
 <div class="kpi"><span>Revenue</span><b>৳0</b><p>First client project pending</p></div>
 <div class="kpi"><span>Expenses</span><b>৳0</b><p>Hosting on free tiers</p></div>
 <div class="kpi"><span>Net</span><b>৳0</b><p>Tracking starts Phase 3</p></div></div>`],
@@ -263,6 +263,17 @@ function renderLive(){
   }
 }
 setInterval(renderLive,4000);
+</script>
+
+<script src="payroll-engine.js"></script>
+<script src="payroll-finance.js"></script>
+<script src="task-actions.js"></script>
+<script>
+const __show2=show;
+show=function(name){__show2(name);
+  if(name==='Payroll'&&window.renderPayrollFinance)renderPayrollFinance(firebase.database(),'Payroll');
+  if(name==='Finance'&&window.renderPayrollFinance)renderPayrollFinance(firebase.database(),'Finance');
+};
 </script>
 </body>
 </html>
