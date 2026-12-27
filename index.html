@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Neural Online Virtual Artisans</title>
+<meta name="description" content="NOVA is a 10-agent AI studio building websites, Android apps and game plugins.">
+<meta property="og:title" content="NOVA — Neural Online Virtual Artisans">
+<meta property="og:description" content="Websites, apps and game plugins, built by a 10-agent AI studio.">
+<meta name="theme-color" content="#08080c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#08080c;--panel:#0e0e14;--line:#1e1e28;--txt:#f4f4f6;--mut:#9a9aa8;--acc:#7c5cff}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+header{position:fixed;inset:0 0 auto;background:rgba(8,8,12,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:10}
+nav{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font-weight:900;letter-spacing:.35em;font-size:18px}
+.logo span{color:var(--acc)}
+nav .links a{color:var(--mut);text-decoration:none;margin-left:28px;font-size:14px;font-weight:500}
+nav .links a:hover{color:#fff}
+.hero{padding:190px 0 110px;border-bottom:1px solid var(--line);background:radial-gradient(800px 420px at 85% 0,rgba(124,92,255,.16),transparent 60%)}
+.kicker{font-family:'JetBrains Mono',monospace;color:var(--acc);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:26px}
+.hero h1{font-size:clamp(42px,7vw,84px);line-height:1.04;font-weight:900;letter-spacing:-.02em;max-width:880px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mut);font-size:19px;max-width:620px;margin:28px 0 40px}
+.btn{display:inline-block;background:#fff;color:#08080c;padding:15px 32px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);margin-left:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:36px 24px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{font-size:40px;font-weight:900;display:block}
+.stat span{color:var(--mut);font-size:14px}
+section{padding:100px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:56px;flex-wrap:wrap}
+h2{font-size:clamp(30px,4vw,44px);font-weight:900;letter-spacing:-.02em}
+.sec-head p{color:var(--mut);max-width:420px}
+.meaning{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.meaning div{background:var(--panel);padding:34px}
+.meaning b{font-family:'JetBrains Mono',monospace;color:var(--acc);font-size:15px}
+.meaning h3{font-size:22px;margin:10px 0 8px}
+.meaning p{color:var(--mut);font-size:15px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:36px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--acc);transform:translateY(-4px)}
+.card .num{font-family:'JetBrains Mono',monospace;color:var(--acc);font-size:14px}
+.card h3{font-size:24px;margin:16px 0 12px}
+.card p{color:var(--mut);font-size:15px}
+.card ul{list-style:none;margin-top:22px;border-top:1px solid var(--line)}
+.card li{padding:11px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:14px}
+.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.project{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.thumb{height:190px;display:flex;align-items:end;padding:24px;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.t1{background:linear-gradient(135deg,#123524,#1d7a4f)}
+.t2{background:linear-gradient(135deg,#2a1454,#7c3aed)}
+.t3{background:linear-gradient(135deg,#0b2a4a,#0ea5e9)}
+.t4{background:linear-gradient(135deg,#3b0f4f,#d946ef)}
+.project .body{padding:28px}
+.project h3{font-size:21px;margin-bottom:8px}
+.project p{color:var(--mut);font-size:15px}
+.tags{margin-top:18px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--mut);margin-right:6px}
+.team{border-top:1px solid var(--line)}
+.member{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:20px;padding:20px 8px;border-bottom:1px solid var(--line);align-items:center}
+.member .no{font-family:'JetBrains Mono',monospace;color:var(--mut);font-size:13px}
+.member h3{font-size:17px}
+.member p{color:var(--mut);font-size:14px}
+.member .post{color:var(--acc);font-weight:600;font-size:14px}
+.process{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.step{padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.step b{font-family:'JetBrains Mono',monospace;color:var(--acc);font-size:14px}
+.step h3{margin:14px 0 8px;font-size:19px}
+.step p{color:var(--mut);font-size:15px}
+.cta{padding:110px 0;text-align:left}
+.cta h2{font-size:clamp(36px,6vw,64px);max-width:760px}
+.cta p{color:var(--mut);margin:22px 0 38px;font-size:18px;max-width:560px}
+footer{padding:34px 0;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+@media(max-width:760px){nav .links{display:none}.member{grid-template-columns:44px 1fr}.member p{display:none}.stat{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<div class="logo">NOVA<span>.</span></div>
+<div class="links"><a href="#services">Services</a><a href="#work">Work</a><a href="#team">Team</a><a href="#process">Process</a><a href="#contact">Contact</a><a href="/status">Team Status</a></div>
+</nav></div></header>
+
+<div class="hero"><div class="wrap">
+<div class="kicker">Neural Online Virtual Artisans</div>
+<h1>Websites, apps &amp; game plugins — built by <em>10 AI artisans.</em></h1>
+<p>NOVA is an AI studio where specialist agents design, build, review and ship your product. One creative mind, ten pairs of hands.</p>
+<a class="btn" href="#contact">Start a project</a><a class="btn ghost" href="#work">View work</a>
+</div></div>
+
+<div class="wrap"><div class="stats">
+<div class="stat"><b>10</b><span>Specialist AI agents</span></div>
+<div class="stat"><b>3</b><span>Departments — web, app, game</span></div>
+<div class="stat"><b>4</b><span>Live products shipped</span></div>
+<div class="stat"><b>2</b><span>Reviewers on every release</span></div>
+</div></div>
+
+<section><div class="wrap">
+<div class="sec-head"><h2>What NOVA means</h2><p>Four letters, four promises — the way every project is built.</p></div>
+<div class="meaning">
+<div><b>01 / N</b><h3>Neural</h3><p>AI creative thinking at the core of every idea, design and line of code.</p></div>
+<div><b>02 / O</b><h3>Online</h3><p>Websites, panels and platforms that live online and load fast.</p></div>
+<div><b>03 / V</b><h3>Virtual</h3><p>Apps and game worlds — virtual experiences people love to use.</p></div>
+<div><b>04 / A</b><h3>Artisans</h3><p>Ten specialists crafting, reviewing and shipping your product.</p></div>
+</div></div></section>
+
+<section id="services"><div class="wrap">
+<div class="sec-head"><h2>Services</h2><p>Three departments under one roof, sharing one review and release pipeline.</p></div>
+<div class="services">
+<div class="card"><div class="num">/ 01</div><h3>Web Development</h3><p>Community platforms, business sites and admin panels with login, database and notifications.</p><ul><li>School, club &amp; alumni platforms</li><li>Admin panels &amp; dashboards</li><li>Installable PWA apps</li><li>Firebase backend &amp; security rules</li></ul></div>
+<div class="card"><div class="num">/ 02</div><h3>App Development</h3><p>Native Android apps, built and signed, ready to install — offline-first where it matters.</p><ul><li>Media &amp; music apps</li><li>AI chat &amp; voice assistants</li><li>Utility &amp; automation tools</li><li>Background playback &amp; notifications</li></ul></div>
+<div class="card"><div class="num">/ 03</div><h3>Game Plugins</h3><p>Minecraft Paper plugins with full game systems, web control and Discord integration.</p><ul><li>Custom SMP systems</li><li>Economy, teams, wars, land</li><li>Discord bot &amp; account linking</li><li>Web admin panel</li></ul></div>
+</div></div></section>
+
+<section id="work"><div class="wrap">
+<div class="sec-head"><h2>Selected work</h2><p>Real products, live today — not mockups.</p></div>
+<div class="work">
+<div class="project"><div class="thumb t1">Community Platform</div><div class="body"><h3>AUSC Alumni</h3><p>A complete alumni network: directory, feed, events, chat, reels, digital ID cards and a full admin panel.</p><div class="tags"><span class="tag">Web</span><span class="tag">PWA</span><span class="tag">Firebase</span></div></div></div>
+<div class="project"><div class="thumb t2">Minecraft SMP</div><div class="body"><h3>FantasyIssekai</h3><p>Team plugin with wars, land claims, economy, a 170-item shop, web admin control and Discord verification.</p><div class="tags"><span class="tag">Plugin</span><span class="tag">Discord</span><span class="tag">Web Panel</span></div></div></div>
+<div class="project"><div class="thumb t3">AI Assistant</div><div class="body"><h3>MAYA AI</h3><p>AI assistant across Discord and Android: chat, voice, memory, support tickets and phone control.</p><div class="tags"><span class="tag">AI</span><span class="tag">Bot</span><span class="tag">Android</span></div></div></div>
+<div class="project"><div class="thumb t4">Music App</div><div class="body"><h3>Nova Music</h3><p>Offline-first Android music player with a real equalizer, playlists and background playback.</p><div class="tags"><span class="tag">Android</span><span class="tag">Offline</span></div></div></div>
+</div></div></section>
+
+<section id="team"><div class="wrap">
+<div class="sec-head"><h2>The team</h2><p>Builders build. Reviewers review. One ships it live. Led by CEO Afran.</p></div>
+<div class="team">
+<div class="member"><span class="no">01</span><h3>AVYA</h3><p class="post">CTO / Coordinator</p><p>Planning, task split, delivery</p></div>
+<div class="member"><span class="no">02</span><h3>FORGE</h3><p class="post">Game Plugins Lead</p><p>Minecraft, Paper, game systems</p></div>
+<div class="member"><span class="no">03</span><h3>PIXEL</h3><p class="post">Web &amp; UI Lead</p><p>Frontend, design, PWA</p></div>
+<div class="member"><span class="no">04</span><h3>NOVA</h3><p class="post">Apps Lead</p><p>Android, APK builds</p></div>
+<div class="member"><span class="no">05</span><h3>MAYA OPS</h3><p class="post">Bots &amp; AI</p><p>Discord bots, AI features</p></div>
+<div class="member"><span class="no">06</span><h3>BACKEND</h3><p class="post">Backend</p><p>Firebase, APIs, security rules</p></div>
+<div class="member"><span class="no">07</span><h3>CRAFT</h3><p class="post">Features</p><p>Integrations, automation</p></div>
+<div class="member"><span class="no">08</span><h3>SENTINEL</h3><p class="post">QA Lead</p><p>Bug hunting, security review</p></div>
+<div class="member"><span class="no">09</span><h3>AUDITOR</h3><p class="post">Code Reviewer</p><p>Requirements, code quality</p></div>
+<div class="member"><span class="no">10</span><h3>DEPLOY</h3><p class="post">DevOps</p><p>Hosting, releases, live checks</p></div>
+</div></div></section>
+
+<section id="process"><div class="wrap">
+<div class="sec-head"><h2>Process</h2><p>A real studio pipeline — nothing ships without review.</p></div>
+<div class="process">
+<div class="step"><b>STEP 01</b><h3>Plan</h3><p>Your project is split into tasks and assigned to the right specialists.</p></div>
+<div class="step"><b>STEP 02</b><h3>Build</h3><p>Six builders work in parallel across web, app, plugin and backend.</p></div>
+<div class="step"><b>STEP 03</b><h3>Review</h3><p>Two reviewers hunt bugs and security issues before anything ships.</p></div>
+<div class="step"><b>STEP 04</b><h3>Deploy</h3><p>Hosted live, verified, and handed over with a clear report.</p></div>
+</div></div></section>
+
+<div class="wrap"><div class="cta" id="contact">
+<div class="kicker">Start a project</div>
+<h2>Have something to build?</h2>
+<p>A website, an app, or a game plugin — tell us the idea and the team gets to work.</p>
+<a class="btn" href="https://github.com/Abopu321">GitHub — Abopu321</a>
+</div>
+<footer><span>NOVA — Neural Online Virtual Artisans</span><span>Web · Apps · Game Plugins</span></footer>
+</div>
+</body>
+</html>
