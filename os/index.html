@@ -65,7 +65,7 @@ th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.1e
 <div class="who"><b>Afran</b><span>CEO · Full access</span></div>
 </aside>
 <main>
-<div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span class="pill">STAGING · PHASE 2 PROTOTYPE</span></div>
+<div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span class="pill">PHASE 3 · FIREBASE CONNECTED</span></div>
 <div id="view"></div>
 </main>
 <div class="mnav" id="mnav"></div>
@@ -137,6 +137,43 @@ function show(name){
  view.innerHTML='<section class="on">'+pages[name][2]()+'</section>';
 }
 show('Overview');
+</script>
+
+<div id="loginGate" style="position:fixed;inset:0;background:rgba(8,8,12,.96);z-index:50;display:grid;place-items:center;padding:20px">
+<form id="loginForm" style="background:#0e0e14;border:1px solid #1e1e28;border-radius:18px;padding:36px;max-width:380px;width:100%">
+<div style="font-weight:900;letter-spacing:.3em;font-size:20px">NOVA<span style="color:#7c5cff">.</span></div>
+<p style="color:#9a9aa8;font-size:14px;margin:10px 0 24px">Agency OS — authorized access only. Invite-only login.</p>
+<input id="liEmail" type="email" placeholder="Email" required style="width:100%;background:#13131c;border:1px solid #1e1e28;border-radius:10px;padding:13px 15px;color:#fff;margin-bottom:12px;font:inherit">
+<input id="liPass" type="password" placeholder="Password" required style="width:100%;background:#13131c;border:1px solid #1e1e28;border-radius:10px;padding:13px 15px;color:#fff;margin-bottom:16px;font:inherit">
+<button style="width:100%;background:#7c5cff;color:#fff;border:0;border-radius:10px;padding:14px;font:inherit;font-weight:700;cursor:pointer">Login</button>
+<p id="liErr" style="color:#ef4444;font-size:13px;margin-top:12px"></p>
+</form></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAWEzsyzZciZNzGpRskAXyQiC9eYyPKxTs",authDomain:"nova-os-b9b2f.firebaseapp.com",projectId:"nova-os-b9b2f",storageBucket:"nova-os-b9b2f.firebasestorage.app",messagingSenderId:"570244897322",appId:"1:570244897322:web:a283784b5b5d8214e70153",databaseURL:"https://nova-os-b9b2f-default-rtdb.asia-southeast1.firebasedatabase.app"});
+const gate=document.getElementById('loginGate');
+firebase.auth().onAuthStateChanged(u=>{
+  gate.style.display=u?'none':'grid';
+  if(u){
+    document.querySelector('.who b').textContent=u.email;
+    const db=firebase.database().ref('novaos/activity');
+    db.push({text:'Login: '+u.email,at:Date.now()}).catch(()=>{});
+    db.limitToLast(20).on('value',snap=>{
+      const v=snap.val(); if(!v)return;
+      window.__novaLogs=Object.values(v).sort((a,b)=>b.at-a.at)
+        .map(x=>[new Date(x.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),x.text]);
+    });
+  }
+});
+document.getElementById('loginForm').onsubmit=e=>{
+  e.preventDefault();
+  firebase.auth().signInWithEmailAndPassword(
+    document.getElementById('liEmail').value.trim(),
+    document.getElementById('liPass').value
+  ).catch(err=>document.getElementById('liErr').textContent='Login failed: '+err.code);
+};
 </script>
 </body>
 </html>
