@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOVA OS — Agency Dashboard</title>
-<meta name="theme-color" content="#08080c">
+<meta name="theme-color" content="#08080c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -34,13 +34,13 @@ section{display:none}section.on{display:block;animation:fade .25s ease}
 .kpi b{display:block;font-size:34px;font-weight:900;margin:8px 0 2px}
 .kpi p{color:var(--mut);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;margin-bottom:16px;overflow-x:auto}
 .card h3{font-size:17px;margin-bottom:16px}
 .row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .row:last-child{border:0}.row span{color:var(--mut)}
 .badge{font-size:11.5px;font-weight:700;padding:3px 11px;border-radius:99px;white-space:nowrap}
 .g{background:rgba(34,197,94,.13);color:var(--grn)}.y{background:rgba(234,179,8,.13);color:var(--yel)}.r{background:rgba(239,68,68,.13);color:var(--red)}.b{background:rgba(56,189,248,.13);color:var(--blu)}.p{background:rgba(124,92,255,.16);color:#b7a5ff}
-table{width:100%;border-collapse:collapse}
+table{width:100%;border-collapse:collapse;min-width:560px}
 th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);font-size:14.5px}
 th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.1em}
 .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
@@ -51,6 +51,9 @@ th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.1e
 .task span{display:block;color:var(--mut);font-size:12.5px;margin-top:6px}
 .log{font-size:14px;padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
 .log time{font-family:'JetBrains Mono',monospace;color:var(--mut);font-size:12px;flex:0 0 74px;padding-top:2px}
+.form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.form input,.form select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--txt);font:inherit;font-size:14px}
+.form button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:860px){aside{display:none}main{padding:22px 18px 90px}
 .mnav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,12,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:10px;gap:6px;z-index:9}
 .mnav button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:8px 15px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
@@ -65,7 +68,7 @@ th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.1e
 <div class="who"><b>Afran</b><span>CEO · Full access</span></div>
 </aside>
 <main>
-<div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span class="pill">PHASE 3 · FIREBASE CONNECTED</span></div>
+<div class="top"><div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Neural Online Virtual Artisans</p></div><span><button id="installBtn" hidden style="background:#7c5cff;color:#fff;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;margin-right:10px">Install App</button><span class="pill">PHASE 3 · FIREBASE CONNECTED</span></span></div>
 <div id="view"></div>
 </main>
 <div class="mnav" id="mnav"></div>
@@ -97,12 +100,12 @@ Overview:["Overview","Agency at a glance",()=>`
 <div class="kpi"><span>Open bugs</span><b>0</b><p>Release gate G1–G10 active</p></div></div>
 <div class="grid"><div class="card"><h3>Projects</h3>${projects.map(p=>`<div class="row"><div>${p[0]}<div style="color:var(--mut);font-size:12.5px">${p[1]}</div></div><span class="badge ${p[2]==='Live'?'g':'y'}">${p[2]}</span></div>`).join("")}</div>
 <div class="card"><h3>Recent activity</h3>${logs.slice(0,5).map(l=>`<div class="log"><time>${l[0]}</time><div>${l[1]}</div></div>`).join("")}</div></div>`],
-Projects:["Projects","All agency projects",()=>`<div class="card"><table><tr><th>Project</th><th>Type</th><th>Status</th><th>Progress</th><th>Owner</th></tr>
+Projects:["Projects","All agency projects",()=>`<form class="form" onsubmit="return addItem(event,'projects',['name','type','owner'])"><input name="name" placeholder="Project name" required><input name="type" placeholder="Type"><input name="owner" placeholder="Owner agent"><button>Add project</button></form><div class="card"><table><tr><th>Project</th><th>Type</th><th>Status</th><th>Progress</th><th>Owner</th></tr>
 ${projects.map(p=>`<tr><td><b>${p[0]}</b></td><td style="color:var(--mut)">${p[1]}</td><td><span class="badge ${p[2]==='Live'?'g':'y'}">${p[2]}</span></td><td style="min-width:130px"><div class="bar"><i style="width:${p[3]}%"></i></div></td><td>${p[4]}</td></tr>`).join("")}</table></div>`],
-Tasks:["Tasks","Kanban board",()=>`<div class="kanban">${Object.entries(tasks).map(([c,ts])=>`<div class="col"><h4>${c} · ${ts.length}</h4>${ts.map(t=>`<div class="task">${t[0]}<span>${t[1]}</span></div>`).join("")}</div>`).join("")}</div>`],
+Tasks:["Tasks","Kanban board",()=>`<form class="form" onsubmit="return addItem(event,'tasks',['title','owner','col'])"><input name="title" placeholder="Task title" required><input name="owner" placeholder="Owner agent"><select name="col"><option>Backlog</option><option>Building</option><option>Review</option><option>Done</option></select><button>Add task</button></form><div class="kanban">${Object.entries(tasks).map(([c,ts])=>`<div class="col"><h4>${c} · ${ts.length}</h4>${ts.map(t=>`<div class="task">${t[0]}<span>${t[1]}</span></div>`).join("")}</div>`).join("")}</div>`],
 Agents:["Agents","10 AI artisans",()=>`<div class="card"><table><tr><th>Agent</th><th>Post</th><th>Department</th><th>Tokens</th><th>Status</th></tr>
 ${agents.map(a=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td style="color:var(--mut)">${a[2]}</td><td style="font-family:'JetBrains Mono'">${a[3]}</td><td><span class="badge ${a[4]==='Ready'?'g':a[4]==='Reviewing'?'b':'p'}">${a[4]}</span></td></tr>`).join("")}</table></div>`],
-Clients:["Clients","Client management & portal",()=>`<div class="card"><h3>Clients</h3>
+Clients:["Clients","Client management & portal",()=>`<form class="form" onsubmit="return addItem(event,'clients',['name','contact'])"><input name="name" placeholder="Client name" required><input name="contact" placeholder="Contact"><button>Add client</button></form><div class="card"><h3>Clients</h3>
 <div class="row"><div>AUSC Alumni</div><span class="badge g">Active</span></div>
 <div class="row"><div>Internal — NOVA</div><span class="badge p">Internal</span></div>
 <div class="row"><span>Client portal activates with Firebase login (Phase 3)</span></div></div>`],
@@ -173,6 +176,26 @@ document.getElementById('loginForm').onsubmit=e=>{
     document.getElementById('liEmail').value.trim(),
     document.getElementById('liPass').value
   ).catch(err=>document.getElementById('liErr').textContent='Login failed: '+err.code);
+};
+</script>
+
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').hidden=false;});
+document.getElementById('installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').hidden=true;};
+</script>
+
+<script>
+window.addItem=(e,node,fields)=>{
+  e.preventDefault();
+  const data={at:Date.now()};
+  fields.forEach(f=>data[f]=e.target.elements[f].value.trim());
+  firebase.database().ref('novaos/'+node).push(data)
+    .then(()=>{e.target.reset();alert('Saved to database');})
+    .catch(err=>alert('Save failed: '+err.code+' — RTDB rules publish korecho?'));
+  firebase.database().ref('novaos/activity').push({text:'Added '+node+': '+(data.name||data.title||''),at:Date.now()}).catch(()=>{});
+  return false;
 };
 </script>
 </body>
